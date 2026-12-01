@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jacob's Ladder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a Krillion-style classroom game, pixel-bright and playful
+   IDEA Krillion's daily dive turned upside down: a daily climb up Jacob's ladder through the Ptolemaic spheres
+   PICTURE a tall pixel sky with a ladder; rarer answers lift the climber further, past Moon, Sun, Saturn, to the Empyrean
+   COLOUR Krillion sky blue #cfe6f5 to night #0c0f2a to gold #f3d27a; pink #ff7fa8 and cyan #39c6e0 accents; ink #1b2140
+   TYPE Silkscreen display + Space Mono text
+   LAYOUT laptop: scene left 46%, game panel right; phone: scene band 300px on top, panel below */
+:root{color-scheme:light;--bg:#eef6fb;--ink:#1b2140;--mut:#5b6787;--pink:#ff7fa8;--cyan:#39c6e0;--gold:#f0b63a;--line:#1b2140}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Space Mono",ui-monospace,monospace;overflow-x:clip}
+.wrap{display:grid;grid-template-columns:minmax(0,44fr) minmax(0,56fr);min-height:100%}
+.fig{position:sticky;top:0;z-index:2;height:680px;overflow:hidden;background:#cfe6f5;align-self:start}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{font:700 13px "Silkscreen",monospace;background:rgba(255,255,255,.9);border:2px solid var(--line);padding:4px 10px;white-space:nowrap}
+.float{position:absolute;display:flex;align-items:center;gap:8px;font:700 26px "Silkscreen",monospace;color:#fff;text-shadow:2px 2px 0 var(--pink),-2px -2px 0 var(--cyan);pointer-events:none;animation:up 2s ease-out forwards}
+@keyframes up{to{transform:translateY(-100px);opacity:0}}
+.panel{padding:clamp(20px,3.2vw,44px) max(4vw,16px);display:flex;flex-direction:column;gap:16px}
+.logo{font:700 clamp(36px,5vw,60px)/1 "Silkscreen",monospace;margin:0;color:#ffc1d4;text-shadow:3px 0 0 var(--cyan),-3px 0 0 var(--pink);letter-spacing:.02em}
+.tag{font:700 16px "Silkscreen",monospace;color:#3aa7c2;margin:0}
+.lede{color:var(--mut);margin:0}
+.box{border:3px solid var(--line);background:#fff;box-shadow:5px 5px 0 var(--cyan);padding:16px 18px}
+.btn{font:700 18px "Silkscreen",monospace;letter-spacing:.04em;border:3px solid var(--line);background:#fff;color:var(--ink);box-shadow:5px 5px 0 var(--pink);padding:0 22px;min-height:56px;cursor:pointer}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--pink)}
+.btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--pink)}
+.btn.sm{font-size:14px;min-height:46px;padding:0 14px;box-shadow:3px 3px 0 var(--cyan)}
+.btn:focus-visible,input:focus-visible,.link:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.link{background:none;border:0;color:var(--mut);font:13px "Space Mono",monospace;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:44px;align-self:flex-start}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sp{justify-content:space-between}
+.pn{font:700 14px "Silkscreen",monospace;color:var(--mut)}
+.prompt{font:700 clamp(24px,2.6vw,34px)/1.15 "Space Mono",monospace;margin:0;text-wrap:balance;letter-spacing:-.02em}
+.timer{display:flex;align-items:center;gap:12px}
+.track{flex:1;height:18px;border:3px solid var(--line);background:#fff;position:relative}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--cyan)}
+.fill.low{background:var(--pink)}
+.secs{font:700 30px "Silkscreen",monospace;width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 220px;font:700 20px "Space Mono",monospace;border:3px solid var(--line);padding:0 14px;min-height:58px;background:#fff;color:var(--ink)}
+.dym{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:3px dashed var(--line);background:#fff3c4;padding:10px 12px}
+.dym q{font-weight:700;quotes:"\201C" "\201D"}
+.msg{min-height:1.5em;margin:0;font-weight:700;color:#d94f86}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.res{display:flex;align-items:center;gap:14px}
+.res h3{font:700 22px/1.15 "Silkscreen",monospace;margin:0}
+.res p{margin:2px 0 0;color:var(--mut)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:6px}
+.a{display:flex;align-items:center;gap:8px;border:2px solid #c9d6e6;background:#fff;padding:5px 8px;font-size:13px;line-height:1.25}
+.a span{flex:1}
+.a b{white-space:nowrap;font-family:"Silkscreen",monospace}
+.a.you{border-color:var(--line);background:#fff3c4;box-shadow:3px 3px 0 var(--pink);font-weight:700}
+.ico{flex:none;display:block;image-rendering:pixelated}
+.src{font-size:13px;color:var(--mut);margin:0}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.2}
+.legend b{display:block;font-family:"Silkscreen",monospace;font-size:14px}
+.grid7{display:flex;flex-wrap:wrap;gap:6px}
+.grid7 div{border:3px solid var(--line);background:#fff;padding:6px;display:grid;place-items:center;width:58px;height:58px}
+.grid7 .none{background:#e3e9f2}
+.recap{display:grid;gap:0}
+.recap>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:2px dashed #c9d6e6;padding:7px 0}
+.recap b{font-family:"Silkscreen",monospace;white-space:nowrap}
+.big{font:700 clamp(48px,7vw,80px)/1 "Silkscreen",monospace;margin:0}
+details{border:3px solid var(--line);background:#fff;padding:0 14px}
+details[open]{padding-bottom:14px;box-shadow:4px 4px 0 var(--cyan)}
+summary{cursor:pointer;font:700 14px "Space Mono",monospace;min-height:48px;display:flex;align-items:center;gap:10px}
+h4{font:700 16px "Silkscreen",monospace;margin:6px 0 0}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{height:280px;border-bottom:3px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="fig" id="fig">
+    <svg id="sv" aria-label="A pixel ladder rising from the ground through the heavenly spheres; the climber rises with each answer"></svg>
+    <div class="hud"><span class="pill" id="hRung">0 m</span><span class="pill" id="hSph">Earth</span></div>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</div>
+<script>
+{
+const TIERS=[null,{n:"Lay Person",v:10,d:"Anyone in the village knows this"},{n:"Cunning Folk",v:30,d:"Local know-how"},{n:"Alchemist",v:60,d:"Learned reading"},{n:"Natural Philosopher",v:85,d:"A real deep cut"},{n:"Gandalf",v:100,d:"Only a true magus"}];
+const ICO={
+1:`<rect x="3" y="1" width="6" height="2" fill="#8a5a2b"/><rect x="2" y="3" width="2" height="4" fill="#8a5a2b"/><rect x="8" y="3" width="2" height="4" fill="#8a5a2b"/><rect x="4" y="3" width="4" height="4" fill="#ffd9b8"/><rect x="5" y="4" width="1" height="1" fill="#1b2140"/><rect x="7" y="4" width="1" height="1" fill="#1b2140"/><rect x="3" y="7" width="6" height="4" fill="#a8885f"/><rect x="5" y="8" width="2" height="1" fill="#8a5a2b"/>`,
+2:`<rect x="5" y="1" width="1" height="3" fill="#4f9a3a"/><rect x="3" y="2" width="2" height="2" fill="#6cc04a"/><rect x="7" y="1" width="2" height="2" fill="#6cc04a"/><rect x="6" y="2" width="1" height="2" fill="#4f9a3a"/><rect x="2" y="4" width="3" height="2" fill="#8fd16a"/><rect x="7" y="3" width="3" height="2" fill="#8fd16a"/><rect x="4" y="5" width="4" height="2" fill="#6cc04a"/><rect x="4" y="7" width="4" height="1" fill="#d6452f"/><rect x="5" y="8" width="2" height="3" fill="#4f9a3a"/>`,
+3:`<rect x="5" y="1" width="2" height="1" fill="#8a5a2b"/><rect x="5" y="2" width="2" height="3" fill="#cfefff"/><rect x="4" y="5" width="4" height="1" fill="#cfefff"/><rect x="3" y="6" width="6" height="1" fill="#39c6e0"/><rect x="2" y="7" width="8" height="3" fill="#f0b63a"/><rect x="3" y="10" width="6" height="1" fill="#f0b63a"/><rect x="3" y="8" width="1" height="1" fill="#fff3c4"/><rect x="7" y="7" width="1" height="1" fill="#fff3c4"/>`,
+4:`<rect x="4" y="1" width="4" height="1" fill="#b8860b"/><rect x="2" y="2" width="2" height="1" fill="#b8860b"/><rect x="8" y="2" width="2" height="1" fill="#b8860b"/><rect x="1" y="3" width="1" height="4" fill="#b8860b"/><rect x="10" y="3" width="1" height="4" fill="#b8860b"/><rect x="2" y="7" width="2" height="1" fill="#b8860b"/><rect x="8" y="7" width="2" height="1" fill="#b8860b"/><rect x="4" y="8" width="4" height="1" fill="#b8860b"/><rect x="2" y="4" width="8" height="1" fill="#f0b63a"/><rect x="3" y="3" width="1" height="1" fill="#f0b63a"/><rect x="8" y="5" width="1" height="1" fill="#f0b63a"/><rect x="5" y="4" width="2" height="2" fill="#39c6e0"/><rect x="5" y="9" width="2" height="1" fill="#8a5a2b"/><rect x="3" y="10" width="6" height="1" fill="#8a5a2b"/>`,
+5:`<rect x="5" y="0" width="2" height="2" fill="#f3d27a"/><rect x="0" y="5" width="2" height="2" fill="#f3d27a"/><rect x="10" y="5" width="2" height="2" fill="#f3d27a"/><rect x="5" y="10" width="2" height="2" fill="#f3d27a"/><rect x="1" y="1" width="1" height="1" fill="#f3d27a"/><rect x="10" y="1" width="1" height="1" fill="#f3d27a"/><rect x="1" y="10" width="1" height="1" fill="#f3d27a"/><rect x="10" y="10" width="1" height="1" fill="#f3d27a"/><rect x="5" y="2" width="2" height="1" fill="#ff4d6a"/><rect x="4" y="3" width="4" height="1" fill="#e2304f"/><rect x="3" y="4" width="6" height="4" fill="#c4163a"/><rect x="4" y="8" width="4" height="1" fill="#a3102f"/><rect x="5" y="9" width="2" height="1" fill="#a3102f"/><rect x="4" y="4" width="2" height="2" fill="#ff8fa3"/>`};
+const ico=(t,s=22)=>`<svg class="ico" width="${s}" height="${s}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${ICO[t]||""}</svg>`;
+const D=[
+{p:"Name something alchemists were trying to make or find",s:"Learned magic week: Grafton's Magus, Stanmore ch. 6, Thomas",a:`Philosopher's Stone|philosophers stone|the stone|lapis philosophorum:1
+Gold|turning lead into gold|lead into gold|transmutation|make gold:1
+Elixir of life|elixir|immortality|eternal life:1
+Wealth|riches|money:1
+Eternal youth|youth|fountain of youth:1
+Silver:2
+Medicines|medicine|cures|remedies|healing:2
+Panacea|cure all|universal medicine|cure for all diseases:2
+Potions|potion:2
+Secrets of nature|knowledge|hidden knowledge|wisdom:2
+Artificial gems|gems|precious stones|jewels|pearls:2
+Homunculus|artificial man|artificial human:3
+Perfect metals|perfect metal|perfection of metals:3
+Quintessence|fifth essence|fifth element:3
+Purifying the soul|spiritual purification|spiritual perfection|salvation|spiritual gold:3
+Potable gold|aurum potabile|drinkable gold|liquid gold:3
+Powder of projection|projection powder|transmuting powder|projection:3
+Aqua vitae|distilled spirits|alcohol|brandy|spirit of wine:3
+Acids|aqua fortis|aqua regia|nitric acid|sulfuric acid|oil of vitriol:3
+Pigments and dyes|pigments|dyes|colors|paint:3
+Alkahest|universal solvent:4
+Red stone|red tincture|red elixir:4
+White stone|white tincture|white elixir:4
+Prima materia|first matter|primal matter:4
+The Great Work|magnum opus|great work|opus:4
+Menstruum|menstruums|solvents|solvent:4
+Spagyric medicines|spagyric|spagyrics|chemical medicines:4
+Metallic tree|metal tree|tree|arbor dianae|tree of diana|philosophical tree|silver tree:5
+Philosophical mercury|sophic mercury|philosophers mercury|special mercury:4
+Ens veneris:4
+Star regulus of antimony|regulus of antimony|star regulus|regulus:4`},
+{p:"Name a learned magician, alchemist, astrologer, or natural philosopher",s:"Grafton's Magus, Marlowe's Faustus, Hunter's Decline of Magic",a:`Doctor Faustus|faustus|faust|dr faustus:1
+John Dee|dee:1
+Isaac Newton|newton:1
+Nostradamus:1
+Paracelsus:1
+Robert Boyle|boyle:2
+Cornelius Agrippa|agrippa|heinrich cornelius agrippa:2
+Marsilio Ficino|ficino:2
+Edward Kelley|kelley|kelly|edward kelly:2
+Galileo Galilei|galileo:2
+Nicolaus Copernicus|copernicus:2
+Johannes Kepler|kepler:2
+Francis Bacon:2
+Hermes Trismegistus|hermes:2
+Pico della Mirandola|pico|mirandola:3
+Giordano Bruno|bruno:3
+Tycho Brahe|brahe|tycho:3
+Roger Bacon:3
+Albertus Magnus|albert the great:3
+Rene Descartes|descartes:3
+Nicolas Flamel|flamel:3
+George Starkey|starkey|eirenaeus philalethes|philalethes:4
+Johannes Trithemius|trithemius:4
+Jan Baptista van Helmont|van helmont|helmont:4
+Robert Fludd|fludd:4
+Michael Maier|maier:4
+Heinrich Khunrath|khunrath:4
+Ramon Llull|llull|lull|raymond lull:4
+Thomas Vaughan|vaughan:4
+Gerolamo Cardano|cardano|cardan:4
+Joseph Glanvill|glanvill|glanville:4
+Giambattista della Porta|della porta|porta:4
+Simon Forman|forman:4
+Johannes Reuchlin|reuchlin:5
+Samuel Hartlib|hartlib:4
+Kenelm Digby|digby:4
+Elias Ashmole|ashmole:4`},
+{p:"Name a branch of magic or occult science",s:"Learned magic and the decline of magic: Grafton, Thomas, Clark",a:`Alchemy:1
+Astrology:1
+Witchcraft:1
+Divination|fortune telling:1
+Necromancy:1
+Demonic magic|black magic|demonology|goetia|goety:2
+Sorcery:2
+White magic:2
+Scrying|crystal gazing|crystal ball:2
+Palmistry|chiromancy|palm reading:2
+Herbalism|herb lore:2
+Love magic|love spells:2
+Charms|charming|healing charms:2
+Hermeticism|hermetism|hermetic philosophy:3
+Kabbalah|cabala|kabbala|qabalah|christian cabala|cabbala:3
+Natural magic:3
+Numerology|number magic:3
+Angel magic|theurgy|angelic conversation|angel conversation:3
+Ceremonial magic|ritual magic|spiritual magic:3
+Talismans|talismanic magic|talisman|image magic:3
+Astral magic|celestial magic|medical astrology|astrological medicine:3
+Dream interpretation|oneiromancy:3
+Geomancy:4
+Physiognomy:4
+Sympathetic magic|doctrine of signatures|signatures:4
+Pyromancy|hydromancy|aeromancy|capnomancy:4
+Bibliomancy|sortes|sortes biblicae:4
+Weapon salve|powder of sympathy|sympathetic powder:4
+Metoposcopy:4
+Ars notoria|notory art:5
+Mathematical magic|mechanical magic|automata:4
+Steganography:4
+Lullism|ars combinatoria|lullian art:4`},
+{p:"Name something you'd hire a village cunning person to do",s:"Popular magic week: Stanmore, Cunning Folk",a:`Healing|cure illness|cure sickness|medicine|cures:1
+Find lost goods|lost goods|lost items|finding lost things|find lost things|find stolen goods:1
+Catch a thief|identify thieves|find a thief|catching thieves|thieves|thief:1
+Love magic|love potion|love spell|love spells|love charm:1
+Fortune telling|tell the future|predict the future|divination:1
+Unbewitching|counter magic|counter witchcraft|lift a curse|remove a curse|break a curse|curse removal:2
+Charms|healing charms|charm:2
+Herbal remedies|herbs|herbalism:2
+Identify a witch|find a witch|name a witch|witch finding:2
+Amulets|protective amulets|amulet:2
+Protect livestock|livestock|cattle|heal animals|cure cattle:2
+Curse an enemy|curse someone|cursing|harm enemies|hex:2
+Protect the house|protection spells|protection|ward off evil:2
+Find treasure|treasure hunting|buried treasure|treasure:3
+Cast a horoscope|horoscope|horoscopes|astrology:3
+Midwifery|childbirth|deliver babies:3
+Help conceive|fertility|conception:3
+Find missing people|missing persons|find missing persons:3
+Find a future spouse|future husband|future wife|marriage divination:3
+Stop bleeding|blood charm|bloodstopping|staunch bleeding:3
+Cure toothache|toothache:3
+Witch bottles|witch bottle:4
+Key and Bible|bible and key:4
+Sieve and shears|sieve and scissors:4
+Weather magic|weather|control the weather:4
+Fix bewitched butter|butter|butter wont churn|dairy:4
+Written charms|abracadabra|charm papers:4
+Recover a changeling|changeling|fairy abduction:4
+Turning the loaf|loaf and knives|turning the loaf with knives:5
+Poisoning|poison:4
+Charm warts|warts|wart charming:4`},
+{p:"Name something connected to the European witch craze",s:"Witchcraze week: Malleus Maleficarum, Roper's Witch Craze, The Witch of Edmonton, Ginzburg",a:`Broomsticks|broomstick|broom|brooms:1
+Burning at the stake|burning|stake|burned at the stake:1
+Pact with the Devil|devils pact|demonic pact|pact|deal with the devil:1
+Black cats|cats|cat:1
+Cauldrons|cauldron:1
+Witch trials|trials|trial:1
+Spells|curses|curse:1
+Malleus Maleficarum|malleus|hammer of witches:2
+Torture:2
+Witches' sabbath|sabbath|sabbat|witches sabbath:2
+Familiars|familiar:2
+Night flight|flying:2
+Inquisition:2
+Salem:2
+Hanging|hanged:2
+Swimming test|swimming|ducking|water test|swimming the witch:2
+Devil's mark|witchs mark|witch mark|witches mark|devils mark|witchs teat:2
+Confessions|confession|forced confessions:2
+Old women|older women|widows|elderly women|postmenopausal women:3
+Heinrich Kramer|kramer|institoris|jakob sprenger|sprenger:3
+Maleficium|harmful magic:3
+Flying ointment|ointment|salve:3
+Hailstorms|weather magic|storms|hail:3
+Matthew Hopkins|hopkins|witchfinder general|witch finder:3
+Midwives|midwife:3
+King James|daemonologie|james i|james vi:3
+Neighborly quarrels|quarrels|neighbors|envy:3
+Mother Sawyer|witch of edmonton|elizabeth sawyer|sawyer:4
+Cannibalism|eating children|infanticide:4
+Pendle witches|pendle:4
+Impotence|male impotence:4
+Johann Weyer|weyer|wier:4
+Reginald Scot|scot|discoverie of witchcraft:4
+Jean Bodin|bodin:4
+Sleep deprivation|watching|walking the witch:4
+Lyndal Roper|roper:4
+Bamberg|wurzburg:4
+Trier:4
+Basque witch trials|zugarramurdi|basque:4
+Lying-in maids|lying in maid|lying in maids:5
+Benandanti|night battles:4`},
+{p:"Name a supernatural being early modern Europeans worried about",s:"Demons and the undead weeks: Levack, Jacques-Lefèvre, Thomas, Barber",a:`The Devil|devil|satan|lucifer:1
+Demons|demon:1
+Angels|angel:1
+Ghosts|ghost|spirits of the dead:1
+Fairies|fairy|fairy folk|fae:1
+Werewolves|werewolf|lycanthrope|lycanthropes:2
+Vampires|vampire:2
+Imps|imp:2
+Elves|elf:2
+Spirits|spirit|evil spirits:2
+Familiars|familiar:2
+Mermaids|mermaid|sirens:3
+Dragons|dragon:3
+Incubus|incubi:3
+Succubus|succubi:3
+Mephistopheles|mephistophilis|mephisto:3
+Changelings|changeling:3
+Revenants|revenant|undead|walking dead:3
+Poltergeists|poltergeist:3
+Souls in purgatory|purgatory souls:3
+Hobgoblins|hobgoblin|goblins|goblin|robin goodfellow|puck:3
+The Antichrist|antichrist:3
+Banshees|banshee:3
+Brownies|brownie:3
+Named demons|beelzebub|belial|asmodeus|leviathan|astaroth:4
+Elementals|sylphs|undines|salamanders|gnomes:4
+Basilisk|cockatrice:4
+The Wild Hunt|wild hunt:4
+Kobolds|kobold:4
+Lilith|lamia|lamiae:4
+Dee's angels by name|madimi|uriel|raphael:4
+Nachzehrer|strigoi|upir|draugr:4
+The Fairy Goose|fairy goose|goose:5
+The Mara|mara|night hag|old hag|drude:4`},
+{p:"Name a Catholic practice Protestants attacked as “magic” or superstition",s:"Reformation week: Scribner, Walsham, Thomas",a:`Holy water:1
+Relics|relic:1
+Indulgences|indulgence:1
+Praying to saints|saints|cult of saints|saint veneration|saint worship:1
+Purgatory:1
+Pilgrimages|pilgrimage:2
+The Mass|mass|transubstantiation|eucharist|consecrated host|host:2
+Rosary|rosaries:2
+Images and statues|images|icons|statues|idols|idolatry:2
+Exorcism:2
+Confession|penance:2
+Miracles|miracle:2
+Shrines|shrine:3
+Sign of the cross|crossing yourself:3
+Monasteries|monks|monasticism|nuns:3
+Holy oil|chrism|extreme unction|last rites:3
+Blessed candles|candles|candlemas candles:3
+Latin prayers|latin|incantations:3
+Fasting|lent|fast days:3
+Feast days|holy days|saints days:3
+Priestly celibacy|celibacy:3
+Sacramentals:4
+Blessing fields and animals|blessing fields|blessing crops|blessing animals|benedictions:4
+Processions|rogation|beating the bounds:4
+Church bells against storms|church bells|bells|ringing bells|weather bells:4
+Masses for the dead|chantries|chantry:4
+Vestments|altars|altar:4
+Agnus Dei|agnus dei wax:5
+Votive offerings|ex votos|ex voto|votives:4
+Palm crosses|palm sunday palms|palms:4
+Churching of women|churching:4
+Blessed bread|holy bread:4`}
+].map(d=>({...d,a:d.a.split("\n").map(l=>{const i=l.lastIndexOf(":"),al=l.slice(0,i).split("|"),t=+l.slice(i+1);return{n:al[0],al,t,v:TIERS[t].v}})}));
+const SPH=[[0,"Earth"],[50,"Sphere of the Moon"],[100,"Sphere of Mercury"],[160,"Sphere of Venus"],[225,"Sphere of the Sun"],[300,"Sphere of Mars"],[375,"Sphere of Jupiter"],[450,"Sphere of Saturn"],[525,"Fixed Stars"],[600,"Primum Mobile"],[650,"The Empyrean"]];
+const MAX=D.reduce((s,d)=>s+Math.max(...d.a.map(x=>x.v)),0),R=MAX+40,T=25;
+const sph=p=>SPH.filter(s=>p>=s[0]).pop()[1];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g,"").replace(/\b(the|a|an|to|of|and)\b/g," ").replace(/\s+/g," ").trim().split(" ").map(w=>w.length>3?w.replace(/s$/,""):w).join(" ");
+const lev=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
+/* returns {x, exact, typo}: exact = typed an accepted spelling; otherwise the closest answer to suggest */
+function match(k,txt){const g=norm(txt);if(g.length<2)return null;let best=null,bs=99;
+  for(const x of D[k].a)for(const al of x.al){const n=norm(al);if(!n)continue;let sc=99;
+    if(n===g)sc=0;else{
+      const tol=n.length>=9?2:n.length>=4?1:0,d=lev(g,n),gw=g.split(" "),nw=n.split(" ");
+      if(d<=tol)sc=d;
+      else if(g.length>=3&&n.startsWith(g))sc=4;
+      else if(gw.length===nw.length&&gw.length>1&&gw.every((w,i)=>w.length>=2&&nw[i].startsWith(w)))sc=4;
+      else if(n.length>=4&&(" "+g+" ").includes(" "+n+" "))sc=5;
+      else if(g.length>=4&&(" "+n+" ").includes(" "+g+" "))sc=6;}
+    if(sc<bs||(sc===bs&&best&&x.v<best.v)){bs=sc;best=x}}
+  return bs<99?{x:best,exact:bs===0,typo:bs<=2}:null}
+let S={st:"intro",k:0,ans:Array(7).fill(null)};
+let timer=null,dl=0,pos=0,sugg=null;
+const $=i=>document.getElementById(i);
+const pan=$("panel"),fig=$("fig"),sv=$("sv");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const total=()=>S.ans.reduce((s,a)=>s+(a?a.v:0),0);
+const board=(k,you)=>`<div class="board">${[...D[k].a].sort((a,b)=>a.t-b.t||a.n.localeCompare(b.n)).map(x=>`<div class="a${you&&you.n===x.n?" you":""}">${ico(x.t,18)}<span>${esc(x.n)}</span><b>+${x.v}</b></div>`).join("")}</div>`;
+const legend=()=>`<div class="legend">${[1,2,3,4,5].map(t=>`<div>${ico(t,30)}<span><b>+${TIERS[t].v}</b>${TIERS[t].n}</span></div>`).join("")}</div>`;
+function view(){
+  clearInterval(timer);sugg=null;
+  if(S.st==="intro"){pan.innerHTML=`<h1 class="logo">JACOB'S LADDER</h1><p class="tag">The daily climb</p>
+    <p class="lede">7 prompts, 25 seconds each. Every prompt has about 30 answers on the board. Rarer answers climb higher: up to 100 points a prompt, 700 in all, a 7,000-meter climb to the Empyrean.</p>
+    <div class="box"><p style="margin:0 0 12px"><b>How to play.</b> Type an answer that fits the prompt before the clock runs out. Misses cost nothing, so keep guessing. If you're close, the game asks “Did you mean…?” and you can submit its spelling.</p>${legend()}</div>
+    <button class="btn" id="go">▲ BEGIN ASCENT ▲</button>
+    <p class="src">Every answer comes from what we read this semester in HIST 4960: Religion &amp; the Occult in Early Modern Europe.</p>`;
+    $("go").onclick=()=>{S.st="play";S.k=0;view()};return}
+  if(S.st==="play"){const k=S.k;
+    pan.innerHTML=`<div class="row sp"><span class="pn">Prompt ${k+1} / 7</span><span class="pn">${total()} pts</span></div>
+    <h2 class="prompt">${esc(D[k].p)}</h2>
+    <div class="timer"><div class="track"><div class="fill" id="fl" style="width:100%"></div></div><span class="secs" id="sc">${T}</span></div>
+    <form id="f" autocomplete="off"><input id="in" aria-label="Your answer" placeholder="Type an answer…" spellcheck="false" autocapitalize="off"><button class="btn" type="submit">CLIMB</button></form>
+    <div id="dy"></div><p class="msg" id="msg"></p><button class="link" id="skip">Give up on this prompt</button>`;
+    const inp=$("in");inp.focus({preventScroll:true});
+    inp.oninput=()=>{if(sugg){sugg=null;$("dy").innerHTML=""}$("msg").textContent=""};
+    $("f").onsubmit=e=>{e.preventDefault();
+      if(sugg){finish(sugg);return}
+      const v=inp.value.trim();if(!v)return;const m=match(k,v);
+      if(m&&m.exact){finish(m.x);return}
+      if(m){sugg=m.x;$("msg").textContent="";$("dy").innerHTML=`<div class="dym"><span>Did you mean <q>${esc(m.x.n)}</q>?</span><button class="btn sm" type="button" id="yes">Yes, submit ⏎</button><button class="link" type="button" id="no">No</button></div>`;
+        $("yes").onclick=()=>finish(sugg);$("no").onclick=()=>{sugg=null;$("dy").innerHTML="";inp.select();inp.focus()};return}
+      $("msg").textContent=`“${v}” isn't on the board. Try again.`;inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");inp.select()};
+    $("skip").onclick=()=>finish(null);
+    dl=performance.now()+T*1000;
+    timer=setInterval(()=>{const left=Math.max(0,(dl-performance.now())/1000),fl=$("fl");if(!fl)return;fl.style.width=(left/T*100)+"%";fl.classList.toggle("low",left<6);$("sc").textContent=Math.ceil(left);
+      if(left<=0){if(sugg)return finish(sugg);const m=match(k,inp.value);finish(m&&(m.exact||m.typo)?m.x:null)}},100);return}
+  if(S.st==="res"){const k=S.k,y=S.ans[k];
+    pan.innerHTML=`<div class="row sp"><span class="pn">Prompt ${k+1} / 7</span><span class="pn">${total()} pts</span></div>
+    <h2 class="prompt" style="font-size:clamp(20px,2vw,26px)">${esc(D[k].p)}</h2>
+    <div class="box res">${y?ico(y.t,56):`<div style="width:56px;height:56px;border:3px dashed #c9d6e6"></div>`}<div><h3>${y?`${esc(y.n)}: +${y.v}`:"Time's up: +0"}</h3><p>${y?`${TIERS[y.t].n} answer, ${(y.v*10).toLocaleString()} m up. `:""}Now at ${(total()*10).toLocaleString()} m, in the ${esc(sph(total()))}.</p></div></div>
+    ${board(k,y)}
+    <p class="src">Board drawn from ${esc(D[k].s)}.</p>
+    <div class="row"><button class="btn" id="nx">${k===6?"SEE YOUR SUMMIT":"NEXT PROMPT ▲"}</button></div>`;
+    $("nx").onclick=()=>{if(k===6)S.st="end";else{S.k++;S.st="play"}view()};$("nx").focus({preventScroll:true});return}
+  if(S.st==="end"){const t=total();
+    pan.innerHTML=`<h1 class="logo" style="font-size:clamp(30px,4vw,44px)">SUMMIT REACHED</h1>
+    <div class="row" style="align-items:flex-end;gap:18px"><p class="big">${t}<span style="font-size:.38em"> / ${MAX}</span></p><div><p class="pn" style="margin:0;color:#d94f86;font-size:18px">${esc(sph(t))}</p><p class="lede">${(t*10).toLocaleString()} m climbed</p></div></div>
+    <div class="grid7" aria-label="Your tier for each prompt">${S.ans.map(a=>`<div class="${a?"":"none"}" title="${a?esc(TIERS[a.t].n):"No answer"}">${a?ico(a.t,40):""}</div>`).join("")}</div>
+    <div class="recap">${D.map((d,i)=>{const a=S.ans[i];return `<div>${a?ico(a.t,26):`<span style="width:26px"></span>`}<span>${i+1}. ${a?`${esc(a.n)} <span style="color:var(--mut)">· ${TIERS[a.t].n}</span>`:"<span style='color:var(--mut)'>No answer</span>"}</span><b>+${a?a.v:0}</b></div>`}).join("")}</div>
+    <h4>All the answers</h4>
+    ${D.map((d,i)=>`<details><summary>${S.ans[i]?ico(S.ans[i].t,20):ico(1,0)}${i+1}. ${esc(d.p)}</summary>${board(i,S.ans[i])}<p class="src" style="margin-top:8px">From ${esc(d.s)}.</p></details>`).join("")}
+    ${legend()}
+    <div class="row"><button class="btn" id="ag">CLIMB AGAIN</button></div>`;
+    $("ag").onclick=()=>{S={st:"intro",k:0,ans:Array(7).fill(null)};anim(pos,0);view();save()};}
+}
+function finish(m){clearInterval(timer);if(S.st!=="play")return;S.ans[S.k]=m;const from=pos;S.st="res";view();save();
+  if(m){anim(from,total());const f=document.createElement("div");f.className="float";f.innerHTML=ico(m.t,34)+"+"+m.v;f.style.left=Math.min(W-130,CX+30)+"px";f.style.top="56%";fig.appendChild(f);setTimeout(()=>f.remove(),2100)}}
+let W=0,H=0,sp=12,wh=0,gh=0,CX=0;
+const yr=p=>wh-gh-p/5*sp;
+function draw(){
+  W=fig.clientWidth;H=fig.clientHeight;if(!W||!H)return;
+  sp=Math.max(10,Math.round(H/34));gh=Math.round(H*.36);wh=R/5*sp+gh+H*.5;
+  let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const cx=CX=Math.round(W<560?W*.74:W*.5),hw=22,a0=wh-gh,aT=yr(R);
+  let g=`<defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="${a0}" x2="0" y2="${aT}">
+  <stop offset="0" stop-color="#d7ecf8"/><stop offset=".12" stop-color="#a9d3ef"/><stop offset=".3" stop-color="#5a86c8"/><stop offset=".5" stop-color="#26306e"/><stop offset=".72" stop-color="#0c0f2a"/><stop offset=".88" stop-color="#2a1d45"/><stop offset="1" stop-color="#f3d27a"/></linearGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#fff7d9"/><stop offset=".4" stop-color="#f3d27a" stop-opacity=".6"/><stop offset="1" stop-color="#f3d27a" stop-opacity="0"/></radialGradient></defs>
+  <g id="wld"><rect x="0" y="0" width="${W}" height="${wh}" fill="url(#sky)"/>
+  <circle cx="${cx}" cy="${aT}" r="${Math.max(W,H)*.55}" fill="url(#halo)"/>`;
+  for(let k=0;k<300;k++){const p=200+rnd()*(R-160),y=yr(p);if(rnd()>(p-200)/400)continue;const z=rnd()<.15?3:2;g+=`<rect x="${(rnd()*W)|0}" y="${y|0}" width="${z}" height="${z}" fill="#fff" opacity="${(.4+rnd()*.6).toFixed(2)}"/>`}
+  for(let k=0;k<8;k++){const y=yr(15+rnd()*150),x=rnd()*W-40,w=60+rnd()*90;g+=`<g fill="#fff" opacity=".92"><rect x="${x|0}" y="${y|0}" width="${w|0}" height="${sp}"/><rect x="${(x+w*.2)|0}" y="${(y-sp*.8)|0}" width="${(w*.45)|0}" height="${sp}"/><rect x="${(x+w*.35)|0}" y="${(y-sp*1.5)|0}" width="${(w*.25)|0}" height="${sp}"/></g>`}
+  const pc=["","#c9ccd6","#b9a07a","#f2d6a0","#ffd34d","#e2583e","#e8b07a","#d9c27a","#fff","#bfe8ff","#fff3c4"];
+  SPH.slice(1).forEach(([p,n],i)=>{const y=yr(p),dark=p>=225,lx=12;
+    g+=`<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${dark?"#fff":"#1b2140"}" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>
+    <rect x="${lx-4}" y="${y-26}" width="${Math.round((n.length+(p*10).toLocaleString().length+6)*8.2+30)}" height="22" fill="${dark?"#0c0f2a":"#fff"}" fill-opacity=".8"/>
+    <rect x="${lx}" y="${y-22}" width="14" height="14" fill="${pc[i+1]}" stroke="#1b2140" stroke-width="2"/>
+    <text x="${lx+22}" y="${y-10}" font-family="Silkscreen,monospace" font-size="13" fill="${dark?"#fff":"#1b2140"}">${n} · ${(p*10).toLocaleString()} m</text>`});
+  g+=`<rect x="0" y="${a0}" width="${W}" height="${gh+H}" fill="#6aa84f"/><rect x="0" y="${a0}" width="${W}" height="8" fill="#8fd16a"/><rect x="0" y="${a0+gh*.3}" width="${W}" height="${gh+H}" fill="#5b4a3a"/>`;
+  for(let k=0;k<40;k++)g+=`<rect x="${(rnd()*W)|0}" y="${(a0+gh*.35+rnd()*gh*.6)|0}" width="6" height="4" fill="#7a6650"/>`;
+  const hx=Math.max(16,cx-160),hy=a0;
+  g+=`<g><rect x="${hx}" y="${hy-44}" width="64" height="44" fill="#e9dcc2" stroke="#1b2140" stroke-width="3"/><path d="M${hx-8} ${hy-44}L${hx+32} ${hy-72}L${hx+72} ${hy-44}Z" fill="#ff7fa8" stroke="#1b2140" stroke-width="3"/><rect x="${hx+44}" y="${hy-74}" width="10" height="20" fill="#8a7a6a" stroke="#1b2140" stroke-width="2"/><rect x="${hx+24}" y="${hy-24}" width="14" height="24" fill="#1b2140"/><rect x="${hx+8}" y="${hy-36}" width="10" height="10" fill="#ffd34d" stroke="#1b2140" stroke-width="2"/>
+  <rect x="${hx+50}" y="${hy-92}" width="8" height="8" fill="#fff" opacity=".7"/><rect x="${hx+56}" y="${hy-104}" width="10" height="10" fill="#fff" opacity=".5"/></g>`;
+  const fx=Math.min(W-30,cx+120);
+  g+=`<g transform="translate(${fx} ${a0})"><rect x="-4" y="-34" width="8" height="12" fill="#cfefff" stroke="#1b2140" stroke-width="2"/><path d="M-4 -22L-14 -4H14L4 -22Z" fill="#cfefff" stroke="#1b2140" stroke-width="2"/><rect x="-1" y="-14" width="2" height="10" fill="#f0b63a"/><rect x="-6" y="-12" width="5" height="2" fill="#f0b63a"/><rect x="1" y="-16" width="5" height="2" fill="#f0b63a"/></g>`;
+  g+=`<rect x="${cx-hw-4}" y="${aT}" width="6" height="${a0-aT+6}" fill="#8a5a2b"/><rect x="${cx+hw-2}" y="${aT}" width="6" height="${a0-aT+6}" fill="#8a5a2b"/>`;
+  let rs="";for(let p=0;p<=R;p+=5)rs+=`M${cx-hw} ${yr(p)-2}h${hw*2}v4h${-hw*2}z`;
+  g+=`<path d="${rs}" fill="#b07a3e"/><rect id="trl" x="${cx-hw-4}" width="6" fill="#f0b63a"/><rect id="trr" x="${cx+hw-2}" width="6" fill="#f0b63a"/>`;
+  g+=`<g id="clb"><rect x="-6" y="-36" width="12" height="12" fill="#ffd9b8" stroke="#1b2140" stroke-width="2"/><rect x="-8" y="-24" width="16" height="16" fill="#ff7fa8" stroke="#1b2140" stroke-width="2"/><rect x="-16" y="-24" width="8" height="4" fill="#ffd9b8"/><rect x="8" y="-28" width="8" height="4" fill="#ffd9b8"/><rect x="-7" y="-8" width="5" height="10" fill="#1b2140"/><rect x="2" y="-8" width="5" height="12" fill="#1b2140"/><rect x="-6" y="-40" width="12" height="4" fill="#39c6e0"/></g></g>`;
+  sv.innerHTML=g;place(pos);
+}
+function place(p){
+  const w=sv.querySelector("#wld"),c=sv.querySelector("#clb");if(!w)return;
+  const y=yr(p),ty=Math.max(H-wh,Math.min(0,H*.6-y));
+  w.setAttribute("transform",`translate(0 ${ty.toFixed(1)})`);c.setAttribute("transform",`translate(${CX} ${y.toFixed(1)})`);
+  for(const id of["trl","trr"]){const t=sv.querySelector("#"+id);t.setAttribute("y",y);t.setAttribute("height",Math.max(0,yr(0)-y+6))}
+  $("hRung").textContent=Math.round(p*10).toLocaleString()+" m";$("hSph").textContent=sph(Math.round(p));
+}
+let tick=0;
+function anim(a,b){clearInterval(tick);let red=false;try{red=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+  const dur=red?0:Math.min(3000,800+Math.abs(b-a)*16),t0=Date.now();
+  const st=()=>{const k=dur?Math.min(1,(Date.now()-t0)/dur):1,e=1-(1-k)**3;pos=a+(b-a)*e;if(!W)draw();place(pos);if(k>=1)clearInterval(tick)};
+  st();tick=setInterval(st,16)}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&S.st==="intro"&&e.target===document.body){e.preventDefault();S.st="play";S.k=0;view()}});
+const ro=new ResizeObserver(draw);ro.observe(fig);
+function save(){}
+function start(d){if(d&&Array.isArray(d.ans)&&d.ans.length===7){S=d;if(S.st==="play")S.st="res";pos=total()}view();draw()}
+start({});
+}
+</script>
+</body>
+</html>
